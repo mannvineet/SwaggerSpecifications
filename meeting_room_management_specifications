@@ -1,0 +1,587 @@
+openapi: 3.0.0
+
+info:
+  title: Meeting Room Management API
+  description: REST API for managing employees, meeting rooms and bookings
+  version: 1.0.0
+
+servers:
+  # Added by API Auto Mocking Plugin
+  - description: SwaggerHub API Auto Mocking
+    url: https://virtserver.swaggerhub.com/na-8bd/meeting_room2/1.0.0
+  - url: http://localhost:8000
+
+tags:
+  - name: Employees
+    description: Employee management
+
+  - name: Rooms
+    description: Meeting room management
+
+  - name: Bookings
+    description: Meeting booking management
+
+
+paths:
+
+  /employees:
+
+    post:
+      tags:
+        - Employees
+      summary: Create a new employee
+
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmployeeRequest'
+
+      responses:
+        '201':
+          description: Employee created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Employee'
+
+        '400':
+          description: Invalid employee data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+
+    get:
+      tags:
+        - Employees
+      summary: Get all employees
+
+      responses:
+        '200':
+          description: List of all employees
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Employee'
+
+
+  /employees/{employee_id}:
+
+    get:
+      tags:
+        - Employees
+      summary: Get employee by ID
+
+      parameters:
+        - name: employee_id
+          in: path
+          required: true
+          description: ID of the employee
+          schema:
+            type: integer
+            minimum: 1
+          example: 1
+
+      responses:
+        '200':
+          description: Employee found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Employee'
+
+        '404':
+          description: Employee not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+
+  /rooms:
+
+    post:
+      tags:
+        - Rooms
+      summary: Create a new meeting room
+
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoomRequest'
+
+      responses:
+        '201':
+          description: Room created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Room'
+
+        '400':
+          description: Invalid room data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+
+    get:
+      tags:
+        - Rooms
+      summary: Get all meeting rooms
+
+      responses:
+        '200':
+          description: List of all meeting rooms
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Room'
+
+
+  /rooms/{room_id}:
+
+    get:
+      tags:
+        - Rooms
+      summary: Get room by ID
+
+      parameters:
+        - name: room_id
+          in: path
+          required: true
+          description: ID of the meeting room
+          schema:
+            type: integer
+            minimum: 1
+          example: 1
+
+      responses:
+        '200':
+          description: Room found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Room'
+
+        '404':
+          description: Room not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+
+  /rooms/available:
+
+    get:
+      tags:
+        - Rooms
+      summary: Get available meeting rooms
+      description: Returns rooms that are available during the requested time period.
+
+      parameters:
+        - name: start_time
+          in: query
+          required: true
+          description: Start time of the required meeting
+          schema:
+            type: string
+            format: date-time
+          example: '2026-08-18T10:00:00+05:30'
+
+        - name: end_time
+          in: query
+          required: true
+          description: End time of the required meeting
+          schema:
+            type: string
+            format: date-time
+          example: '2026-08-18T11:00:00+05:30'
+
+      responses:
+        '200':
+          description: List of available rooms
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Room'
+
+        '400':
+          description: Invalid time range
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+
+  /bookings:
+
+    post:
+      tags:
+        - Bookings
+      summary: Create a room booking
+      description: Creates a booking if the requested room is available for the requested time.
+
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookingRequest'
+
+      responses:
+        '201':
+          description: Booking created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+
+        '400':
+          description: Invalid booking data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+        '404':
+          description: Room or employee not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+        '409':
+          description: Room is already booked during the requested time
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+
+    get:
+      tags:
+        - Bookings
+      summary: Get all bookings
+
+      responses:
+        '200':
+          description: List of all bookings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Booking'
+
+
+  /bookings/{booking_id}:
+
+    get:
+      tags:
+        - Bookings
+      summary: Get booking by ID
+
+      parameters:
+        - name: booking_id
+          in: path
+          required: true
+          description: ID of the booking
+          schema:
+            type: integer
+            minimum: 1
+          example: 1
+
+      responses:
+        '200':
+          description: Booking found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+
+        '404':
+          description: Booking not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+
+    patch:
+      tags:
+        - Bookings
+      summary: Extend a booking
+      description: Extends a booking if the room is available until the new end time.
+
+      parameters:
+        - name: booking_id
+          in: path
+          required: true
+          description: ID of the booking
+          schema:
+            type: integer
+            minimum: 1
+          example: 1
+
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExtendBookingRequest'
+
+      responses:
+        '200':
+          description: Booking extended successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+
+        '400':
+          description: Invalid extension time
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+        '404':
+          description: Booking not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+        '409':
+          description: Another booking conflicts with the requested extension
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+
+    delete:
+      tags:
+        - Bookings
+      summary: Cancel a booking
+
+      parameters:
+        - name: booking_id
+          in: path
+          required: true
+          description: ID of the booking
+          schema:
+            type: integer
+            minimum: 1
+          example: 1
+
+      responses:
+        '204':
+          description: Booking cancelled successfully
+
+        '404':
+          description: Booking not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+
+components:
+
+  schemas:
+
+    EmployeeRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          example: Rahul
+
+        email:
+          type: string
+          format: email
+          example: rahul@example.com
+
+      required:
+        - name
+        - email
+
+
+    Employee:
+      type: object
+      properties:
+        employee_id:
+          type: integer
+          example: 1
+
+        name:
+          type: string
+          example: Rahul
+
+        email:
+          type: string
+          format: email
+          example: rahul@example.com
+
+      required:
+        - employee_id
+        - name
+        - email
+
+
+    RoomRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          example: Conference Room A
+
+        capacity:
+          type: integer
+          minimum: 1
+          example: 10
+
+      required:
+        - name
+        - capacity
+
+
+    Room:
+      type: object
+      properties:
+        room_id:
+          type: integer
+          example: 1
+
+        name:
+          type: string
+          example: Conference Room A
+
+        capacity:
+          type: integer
+          minimum: 1
+          example: 10
+
+      required:
+        - room_id
+        - name
+        - capacity
+
+
+    BookingRequest:
+      type: object
+      properties:
+        room_id:
+          type: integer
+          minimum: 1
+          example: 1
+
+        employee_id:
+          type: integer
+          minimum: 1
+          example: 2
+
+        start_time:
+          type: string
+          format: date-time
+          example: '2026-08-18T10:00:00+05:30'
+
+        end_time:
+          type: string
+          format: date-time
+          example: '2026-08-18T11:00:00+05:30'
+
+        purpose:
+          type: string
+          minLength: 1
+          example: Daily team meeting
+
+      required:
+        - room_id
+        - employee_id
+        - start_time
+        - end_time
+        - purpose
+
+
+    Booking:
+      type: object
+      properties:
+        booking_id:
+          type: integer
+          example: 1
+
+        room_id:
+          type: integer
+          example: 1
+
+        employee_id:
+          type: integer
+          example: 2
+
+        start_time:
+          type: string
+          format: date-time
+          example: '2026-08-18T10:00:00+05:30'
+
+        end_time:
+          type: string
+          format: date-time
+          example: '2026-08-18T11:00:00+05:30'
+
+        purpose:
+          type: string
+          example: Daily team meeting
+
+      required:
+        - booking_id
+        - room_id
+        - employee_id
+        - start_time
+        - end_time
+        - purpose
+
+
+    ExtendBookingRequest:
+      type: object
+      properties:
+        end_time:
+          type: string
+          format: date-time
+          example: '2026-08-18T12:00:00+05:30'
+
+      required:
+        - end_time
+
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+          example: Room is already booked during the requested time
+
+        status:
+          type: integer
+          example: 409
+
+      required:
+        - error
+        - status
