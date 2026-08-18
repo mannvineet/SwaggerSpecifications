@@ -6,9 +6,6 @@ info:
   version: 1.0.0
 
 servers:
-  # Added by API Auto Mocking Plugin
-  - description: SwaggerHub API Auto Mocking
-    url: https://virtserver.swaggerhub.com/na-8bd/meeting_room2/1.0.0
   - url: http://localhost:8000
 
 tags:
